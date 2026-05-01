@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+// Service class that contains the business logic for retrieving similar products. 
+// It interacts with the ProductRepository to fetch similar product IDs and their details, 
+// and it uses a CircuitBreaker to handle potential failures when calling the external product service.
 @Service
 public class SimilarProductsService {
 
@@ -21,8 +24,8 @@ public class SimilarProductsService {
     }
 
     public List<ProductDetail> getSimilarProducts(String productId) {
-        // List<Integer> ids = circuitBreaker.executeSupplier(() -> productRepository.findSimilarIds(productId));
-        List<Integer> ids = productRepository.findSimilarIds(productId);
+        List<Integer> ids = circuitBreaker.executeSupplier(() -> productRepository.findSimilarIds(productId));
+        // List<Integer> ids = productRepository.findSimilarIds(productId);
 
         return ids.parallelStream()
                 .map(id -> productRepository.findById(String.valueOf(id)))

@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClient;
 import java.util.List;
 import java.util.Optional;
 
+// Adapter class that implements the ProductRepository interface and uses RestClient to make API calls to the external product service.
 @Component
 public class ProductApiAdapter implements ProductRepository {
 

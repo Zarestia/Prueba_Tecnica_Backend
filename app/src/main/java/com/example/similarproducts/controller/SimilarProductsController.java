@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+// REST controller that handles HTTP requests for retrieving similar products based on a given product ID. 
+// It uses the SimilarProductsService to fetch the data and returns appropriate HTTP responses.
 @RestController
 public class SimilarProductsController {
 

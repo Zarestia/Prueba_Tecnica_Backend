@@ -8,6 +8,7 @@ import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 
+// Configuration class that defines a RestClient bean with a base URL and timeout settings for making API calls to the external product service.
 @Configuration
 public class RestClientConfig {
 
