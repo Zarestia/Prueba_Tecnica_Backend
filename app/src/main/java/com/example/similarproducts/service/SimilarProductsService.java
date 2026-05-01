@@ -8,12 +8,17 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 // Service class that contains the business logic for retrieving similar products. 
 // It interacts with the ProductRepository to fetch similar product IDs and their details, 
 // and it uses a CircuitBreaker to handle potential failures when calling the external product service.
 @Service
 public class SimilarProductsService {
+
+    private static final ExecutorService VIRTUAL_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
 
     private final ProductRepository productRepository;
     private final CircuitBreaker circuitBreaker;
@@ -25,10 +30,16 @@ public class SimilarProductsService {
 
     public List<ProductDetail> getSimilarProducts(String productId) {
         List<Integer> ids = circuitBreaker.executeSupplier(() -> productRepository.findSimilarIds(productId));
-        // List<Integer> ids = productRepository.findSimilarIds(productId);
 
-        return ids.parallelStream()
-                .map(id -> productRepository.findById(String.valueOf(id)))
+        // Use CompletableFuture to fetch product details in parallel for better performance
+        List<CompletableFuture<Optional<ProductDetail>>> futures = ids.stream()
+                .map(id -> CompletableFuture.supplyAsync(
+                        () -> productRepository.findById(String.valueOf(id)), VIRTUAL_EXECUTOR))
+                .toList();
+
+        // Wait for all futures to complete and collect the results, filtering out any that are not present
+        return futures.stream()
+                .map(CompletableFuture::join)
                 .flatMap(Optional::stream)
                 .toList();
     }
